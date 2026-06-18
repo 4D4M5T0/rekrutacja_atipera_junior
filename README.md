@@ -1,46 +1,60 @@
-# Recruitment Task - GitHub Proxy API
+# GitHub Proxy API
 
-A simple REST API proxy application built as a recruitment assignment for Atipera. The application fetches data from the GitHub API, filters out fork repositories, and returns repository details including all branches and their latest commit SHAs.
+A simple REST API that proxies GitHub's API to list a user's non-fork repositories along with their branches and latest commit SHAs.
+
+Built as a recruitment task for Atipera.
 
 ## Tech Stack
-* **Java 25**
-* **Spring Boot 4.0.6**
-* **Gradle (Kotlin DSL)**
-* **WireMock** (for integration testing)
 
-## Features
-* Fetches GitHub repositories for a given username.
-* Filters out repositories that are forks.
-* Lists all branches for each non-fork repository with the last commit SHA.
-* Custom error handling for non-existing GitHub users (returns a standard JSON error with a 404 status).
-* Strict response format handling (returns 406 Not Acceptable if the client requests XML instead of JSON).
+- Java 25
+- Spring Boot 4
+- Gradle (Kotlin DSL)
+- WireMock (integration tests)
 
----
+## How to Run
 
-## How to Run and Test via CMD (Command Prompt)
+```bash
+./gradlew bootRun
+```
 
-### 1. Prerequisites
-Make sure you have Java 25 installed and configured in your system environment variables.
+The app starts on port 8080.
 
-### 2. Run the Application in CMD
-To start the application server directly from the Windows Command Prompt:
+## Endpoint
 
-1. Open the Start menu, type **cmd**, and press Enter.
-2. Navigate to your project folder.
-3. Run the application using the Gradle wrapper:
-   ```gradlew bootRun```
-   After a few seconds, the Spring Boot logo will appear, indicating that the server has started and is listening on port 8080. Keep this CMD window open.
+```
+GET /api/github/{username}
+```
 
-### 3. Verify API Endpoint
-While the application is running, you can test the endpoint using a web browser or Postman.
-Send a GET request to the following URL (you can replace the username with any valid GitHub user):
-http://localhost:8080/api/github/{username}
-The application will return a clean JSON response with the filtered repository data.
+Returns all non-fork repositories for the given GitHub user with branch names and last commit SHAs.
 
-### 4. Run Integration Tests in CMD
-To run the full suite of integration tests powered by WireMock, open a new CMD window, navigate to the project directory, and execute:
-    ```gradlew clean test```
-Once completed, Gradle will output a BUILD SUCCESSFUL message indicating all tests passed.
+**Example response:**
+```json
+[
+  {
+    "repositoryName": "hello-world",
+    "ownerLogin": "octocat",
+    "branches": [
+      {
+        "branchName": "main",
+        "lastCommitSha": "abc123def456"
+      }
+    ]
+  }
+]
+```
 
-### 5.Stop the Application
-To stop the application and shut down the server completely, simply close the CMD window where the application is running by clicking the X button in the top right corner.
+**When the user doesn't exist (404):**
+```json
+{
+  "status": 404,
+  "message": "User not found"
+}
+```
+
+## Running Tests
+
+```bash
+./gradlew test
+```
+
+Tests use WireMock to stub the GitHub API — no real network calls are made.

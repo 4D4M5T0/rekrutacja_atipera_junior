@@ -9,5 +9,4 @@ record GitHubCommit(String sha) {}
 
 record UserRepoResponse(String repositoryName, String ownerLogin, List<BranchInfo> branches) {}
 record BranchInfo(String branchName, String lastCommitSha) {}
-
 record ErrorResponse(int status, String message) {}
